@@ -51,18 +51,18 @@
 
 ## Releases 附件速查（该下哪一个？）
 
-请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，**按你的设备系统选择其中 1 个主包即可（无需全下）**（当前最新版本为 **`v0.3.0`**）：
+请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，**按你的设备系统选择其中 1 个主包即可（无需全下）**（当前最新版本为 **`v0.3.1`**）：
 
 > **⚠️ 关于 Debian / Armbian 版本的说明**：Debian / Armbian ARM64 安装包（`.deb` / `-debian-arm64.run`）已完成单元测试、包结构审计与 ARM64 交叉编译校验，但**尚未在真实 Debian / Armbian 硬件上完整实机测试**；中兴 F50 OpenWrt 版本已经过完整真机与实车验收。欢迎 N1 / 香橙派 / 树莓派用户尝鲜并附诊断包反馈！
 
 | 附件文件名 | 适用系统与用途 | 验证状态 / 推荐度 |
 |---|---|---|
-| **`dashplay-go-0.3.0-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本通用一键包**（TTYD / SSH 直接 `sh` 安装，支持升级与回退） | **F50 已实测 · 首选** |
-| **`dashplay-go-0.3.0-f50-arm64.apk`** | **OpenWrt 25.12+（`apk`）标准软件包**（安装后纳入 LuCI「系统 → 软件包」管理） | **F50 已实测** |
-| **`dashplay-go_0.3.0-1_aarch64_generic.ipk`** | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持旧版 LuCI 网页直接上传） | 结构审计通过 |
-| **`dashplay-go-0.3.0-f50-arm64.tar.gz`** | OpenWrt / F50 离线归档包（适合手动审查或固件集成） | 结构审计通过 |
-| **`dashplay-go_0.3.0-1_arm64.deb`** | **Debian / Armbian / Ubuntu ARM64 标准 `.deb` 包**（`systemd` 托管，支持自建热点与复用 Wi-Fi） | **⚠️ 未经真机测试（实验性）** |
-| **`dashplay-go-0.3.0-debian-arm64.run`** | **Debian / Armbian / Ubuntu ARM64 通用自解压包**（亦供在线更新器调用） | **⚠️ 未经真机测试（实验性）** |
+| **`dashplay-go-0.3.1-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本通用一键包**（TTYD / SSH 直接 `sh` 安装，支持升级与回退） | **F50 已实测 · 首选** |
+| **`dashplay-go-0.3.1-f50-arm64.apk`** | **OpenWrt 25.12+（`apk`）标准软件包**（安装后纳入 LuCI「系统 → 软件包」管理） | **F50 已实测** |
+| **`dashplay-go_0.3.1-1_aarch64_generic.ipk`** | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持旧版 LuCI 网页直接上传） | 结构审计通过 |
+| **`dashplay-go-0.3.1-f50-arm64.tar.gz`** | OpenWrt / F50 离线归档包（适合手动审查或固件集成） | 结构审计通过 |
+| **`dashplay-go_0.3.1-1_arm64.deb`** | **Debian / Armbian / Ubuntu ARM64 标准 `.deb` 包**（`systemd` 托管，支持自建热点与复用 Wi-Fi） | **⚠️ 未经真机测试（实验性）** |
+| **`dashplay-go-0.3.1-debian-arm64.run`** | **Debian / Armbian / Ubuntu ARM64 通用自解压包**（亦供在线更新器调用） | **⚠️ 未经真机测试（实验性）** |
 | `*.sha256` / `SHA256SUMS.txt` | SHA-256 校验文件与汇总校验清单 | 完整性核验 |
 
 ---
@@ -93,12 +93,12 @@
 
 #### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版升级（推荐 `.run` 或 `.apk`）
 
-无需电脑装额外工具！用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下面任意一种方式（以下以当前最新版 **`v0.3.0`** 为例）：
+无需电脑装额外工具！用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下面任意一种方式（以下以当前最新版 **`v0.3.1`** 为例）：
 
 - **方式 1：一键自解压包 `.run`（推荐，OpenWrt 全版本通用）**
 
   ```sh
-  VER="0.3.0"
+  VER="0.3.1"
   cd /tmp && \
   wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
   wget -O "dashplay-go-${VER}-f50-arm64.run.sha256" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run.sha256" && \
@@ -113,7 +113,7 @@
   > OpenWrt 25.12 网页上传按钮固定执行 `apk add /tmp/upload.apk`（不带 `--allow-untrusted`），会拦截所有非官方私钥签名的第三方 `.apk` 并报 `UNTRUSTED signature`。请在「系统 → TTYD 终端」或 SSH 中执行下方命令：
 
   ```sh
-  VER="0.3.0"
+  VER="0.3.1"
   cd /tmp && \
   wget -O "dashplay-go-${VER}-f50-arm64.apk" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.apk" && \
   apk add --allow-untrusted --no-network "/tmp/dashplay-go-${VER}-f50-arm64.apk" && \
@@ -122,20 +122,20 @@
 
 - **方式 3：OpenWrt 24.10 及更早版本（`opkg`）网页上传 `.ipk`**
 
-  1. 在电脑或手机上下载 `dashplay-go_0.3.0-1_aarch64_generic.ipk`；
+  1. 在电脑或手机上下载 `dashplay-go_0.3.1-1_aarch64_generic.ipk`；
   2. 打开 OpenWrt 网页后台 → **系统 → 软件包 → 上传软件包**；
   3. 选中刚下载的 `.ipk` 文件点击安装即可。
 
 > **国内直连下载失败怎么办？**  
 > 在上面命令里的 `https://github.com/...` 前面加上镜像前缀，例如把下载地址改为：  
-> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.0/...`
+> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.1/...`
 
 #### 场景 C：Debian / Armbian / Ubuntu ARM64 盒子安装（⚠️ 实验性，未经真机测试）
 
-在 SSH 终端中执行（以下以当前最新版 **`v0.3.0`** 为例）：
+在 SSH 终端中执行（以下以当前最新版 **`v0.3.1`** 为例）：
 
 ```sh
-VER="0.3.0"
+VER="0.3.1"
 cd /tmp && \
 wget -O "dashplay-go_${VER}-1_arm64.deb" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go_${VER}-1_arm64.deb" && \
 sudo apt update && \
@@ -368,10 +368,10 @@ tail -f /var/run/dashplay/bluetooth.log
 apk del dashplay-go
 
 # 卸载（.run 安装方式；保留配置、配对与证书，有原版备份时自动恢复原启动脚本）
-sh dashplay-go-0.3.0-f50-arm64.run --uninstall
+sh dashplay-go-0.3.1-f50-arm64.run --uninstall
 
 # 彻底清理全部文件与配置
-sh dashplay-go-0.3.0-f50-arm64.run --uninstall --purge
+sh dashplay-go-0.3.1-f50-arm64.run --uninstall --purge
 ```
 
 ### Debian / Armbian（实验性）
