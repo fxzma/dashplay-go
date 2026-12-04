@@ -1,2 +1,2 @@
-c39766bc06fda74888a83fe0ff7ae2a9d0c08d7367f2bf97d5243a9a14dddf5a  dashplay-go-0.1.0-f50-arm64.run
-8fc39784760f448775e32a4e537eca563a0abceb098b175b08bb51ae78496532  dashplay-go-0.1.0-f50-arm64.tar.gz
+c7a81a4d5a14af8a406ccc15b49db09c3e851a3b0b0c05667b1bee402ad4d8f4  dashplay-go-0.1.0-f50-arm64.run
+5b3937730d8c6cafeaef03d7d634a4c0412ba17231839fd16a589ee80a893fbd  dashplay-go-0.1.0-f50-arm64.tar.gz
