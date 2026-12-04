@@ -46,16 +46,20 @@
 
 ## Releases 附件说明（该下哪一个？）
 
-本版本在 **[Releases](https://github.com/fxzma/dashplay-go/releases/tag/v0.2.0)** 中提供了 4 种打包格式及对应校验文件（**只需要按你的安装习惯选其中 1 个主包即可，无需全下**）：
+本版本在 **[Releases](https://github.com/fxzma/dashplay-go/releases/tag/v0.2.0)** 中同时提供 **OpenWrt（中兴 F50）** 与 **Debian / Armbian ARM64** 安装包（**按你的设备系统选其中 1 个主包下载即可，无需全下**）：
 
-| 附件文件名 | 大小 | 用途与适用场景 | 推荐度 |
+> **⚠️ 特别说明**：**本版本的 Debian / Armbian ARM64 版本（`.deb` / `-debian-arm64.run`）尚未经过真机测试**（目前仅完成单元测试、包结构/安全审计与 ARM64 二进制自检），中兴 F50 OpenWrt 版本已完整真机验收通过；欢迎在斐讯 N1 / 香橙派 / 树莓派等 Armbian/Debian ARM64 设备上尝鲜并反馈实测结果！
+
+| 附件文件名 | 大小 | 适用系统与用途 | 验证状态 / 推荐度 |
 |---|---:|---|---|
-| **`dashplay-go-0.2.0-f50-arm64.run`** | ~8.61 MB | **全版本通用一键自解压安装包**（SSH / 网页终端执行 `sh` 即可，自带 SHA-256 校验、自动识别升级与回退，兼容所有 F50 OpenWrt 版本） | **首选推荐** |
-| **`dashplay-go-0.2.0-f50-arm64.apk`** | ~8.62 MB | **OpenWrt 25.12+（`apk`）标准软件包**（中兴 F50 新版 OpenWrt 25.12 固件专用；安装后纳入系统「系统 → 软件包」列表，支持网页查看版本与一键卸载） | 25.12 软件包管理推荐 |
-| **`dashplay-go_0.2.0-1_aarch64_generic.ipk`** | ~8.59 MB | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持在旧版 OpenWrt 网页「**系统 → 软件包 → 上传软件包**」直接上传一键安装） | 24.10 及更早网页上传推荐 |
-| **`dashplay-go-0.2.0-f50-arm64.tar.gz`** | ~8.61 MB | **标准离线压缩包**（与 `.run` 内容完全相同，适合想先手动解压审查文件或自行集成到固件的用户） | 高级/自定义 |
-| `*.sha256`（共 4 个） | ~100 B | 分别对应上面 4 个安装包的单文件 SHA-256 校验值，供 `sha256sum -c` 校验完整性 | 可选校验 |
-| `SHA256SUMS.txt` | ~400 B | 本版本全部 4 个安装包的汇总 SHA-256 校验清单（同时供控制台在线更新器验签） | 校验 / 在线更新清单 |
+| **`dashplay-go-0.2.0-f50-arm64.run`** | ~8.61 MB | **OpenWrt / F50 全版本通用一键自解压包**（TTYD / SSH 执行 `sh` 即可，自带校验与升级/回退） | **F50 已实测 · 首选** |
+| **`dashplay-go-0.2.0-f50-arm64.apk`** | ~8.62 MB | **OpenWrt 25.12+（`apk`）标准软件包**（安装后纳入系统「系统 → 软件包」管理） | **F50 已实测** |
+| **`dashplay-go_0.2.0-1_aarch64_generic.ipk`** | ~8.59 MB | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持旧版 LuCI 网页直接上传安装） | 结构审计通过 |
+| **`dashplay-go-0.2.0-f50-arm64.tar.gz`** | ~8.61 MB | OpenWrt / F50 标准离线压缩包（适合手动解压审查或集成固件） | 结构审计通过 |
+| **`dashplay-go_0.2.0-1_arm64.deb`** | ~4.40 MB | **Debian / Armbian / Ubuntu ARM64 标准 `.deb` 包**（内置 `systemd` 服务，支持自建热点与复用现有 Wi-Fi 双模式，`sudo apt install` 自动补齐依赖） | **⚠️ 未经真机测试（实验性）** |
+| **`dashplay-go-0.2.0-debian-arm64.run`** | ~4.40 MB | **Debian / Armbian / Ubuntu ARM64 通用自解压包**（同时供 Debian 端在线更新使用） | **⚠️ 未经真机测试（实验性）** |
+| `*.sha256`（共 6 个） | ~100 B | 分别对应上面 6 个安装包的单文件 SHA-256 校验值 | 可选校验 |
+| `SHA256SUMS.txt` | ~600 B | 本版本全部安装包的汇总 SHA-256 校验清单（同时供控制台在线更新器按平台验签） | 校验 / 在线更新清单 |
 
 > **关于 OpenWrt 网页「系统 → 软件包 → 上传软件包」的重要说明**：
 > - **OpenWrt 24.10 及更早版本（`opkg`）**：直接下载 `dashplay-go_0.2.0-1_aarch64_generic.ipk`，在 LuCI 网页「系统 → 软件包 → 上传软件包」选中上传即可一键安装。
@@ -98,6 +102,20 @@ rm -f /tmp/dashplay-go-0.2.0-f50-arm64.apk
 1. 下载 `dashplay-go_0.2.0-1_aarch64_generic.ipk`；
 2. 打开 OpenWrt 网页后台 → **系统 → 软件包 → 上传软件包**；
 3. 选择该 `.ipk` 文件点击安装即可。
+
+### 方式四：Debian / Armbian / Ubuntu ARM64 安装 `.deb`（⚠️ 本版本未经真机测试）
+
+适用于斐讯 N1、香橙派、树莓派 3/4/5、RK35xx 等 ARM64 Debian/Armbian 设备（零 Java、零 Python，`systemd` 托管，支持自建 `hostapd+dnsmasq` 热点与复用现有 Wi-Fi 双模式）：
+
+```sh
+cd /tmp && \
+wget -O dashplay-go_0.2.0-1_arm64.deb https://github.com/fxzma/dashplay-go/releases/download/v0.2.0/dashplay-go_0.2.0-1_arm64.deb && \
+sudo apt update && \
+sudo apt install -y ./dashplay-go_0.2.0-1_arm64.deb && \
+rm -f /tmp/dashplay-go_0.2.0-1_arm64.deb
+```
+
+安装完成后访问 `http://<设备IP>:18080/` 即可在统一控制台切换无线模式、配置热点名称/密码/信道并配对 iPhone；查看日志执行 `sudo journalctl -u dashplay -f`。
 
 ---
 

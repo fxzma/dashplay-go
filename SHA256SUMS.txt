@@ -2,3 +2,5 @@
 2ee097221eb39eddbdca2b41206d46f3e71234b9ccd532e5ff2aaf5536cc4e34  dashplay-go-0.2.0-f50-arm64.apk
 f40c3f55b9e6a9d6bc1fe76596f29fde43d8667631ca56097389cf4c56ad2f07  dashplay-go_0.2.0-1_aarch64_generic.ipk
 15d1b002f114b3cd048e3073b57e6a1f1a4c1aa9ca38302a67a51772719991a6  dashplay-go-0.2.0-f50-arm64.tar.gz
+f3eace04273dc27dfb4acf1fbdd4ed37bb50e9903f3a315eb821afecfa60d192  dashplay-go_0.2.0-1_arm64.deb
+3c981588912dc217ede66733fe630f28670438c1295bb4707cbd4e8f74b28b4d  dashplay-go-0.2.0-debian-arm64.run
