@@ -1,7 +1,7 @@
-# DashPlay Go（中兴 F50 / OpenWrt & Debian ARM64 纯 Go 重构发行版）
+# DashPlay Go（中兴 F50 / OpenWrt ARM64 纯 Go 重构发行版）
 
-本仓库为面向 **中兴 F50（OpenWrt ARM64）** 及 **Debian / Armbian ARM64** 盒子的 **DashPlay 纯 Go 原生重构版** 二进制发行仓库。  
-下载 Releases 中的安装包即可直接安装运行，**无需编译、无需 Java（JRE）、无需 Python 运行时**，OpenWrt 版完整内置精简中文 LuCI 管理界面、私有 BlueZ 5.83 蓝牙运行时与 `acme.sh`。
+本仓库为面向 **中兴 F50（OpenWrt ARM64）** 的 **DashPlay 纯 Go 原生重构版** 二进制发行仓库。  
+下载 Releases 中的唯一通用安装包即可直接安装运行，**无需编译、无需 Java（JRE）、无需 Python 运行时**，完整内置精简中文 LuCI 管理界面、私有 BlueZ 5.83 蓝牙运行时与 `acme.sh`。
 
 > **致谢与原项目说明**  
 > 本项目基于 **一只小黑狗（yizhixiaoheigou）** 开发的优秀开源项目 **[DashPlay](https://github.com/yizhixiaoheigou/DashPlay)**（原版仓库：`https://github.com/yizhixiaoheigou/DashPlay`）的无线 CarPlay 网页方案与车机适配思路，面向 **中兴 F50（OpenWrt ARM64）** 进行了全栈纯 Go 原生重构、性能与稳定性深度调优以及三端界面重设计。  
@@ -14,7 +14,7 @@
 ## 目录
 
 1. [Go 原生重构版亮点与 F50 真机实测数据](#go-原生重构版亮点与-f50-真机实测数据)
-2. [Releases 附件速查（该下哪一个？）](#releases-附件速查该下哪一个)
+2. [Releases 附件速查](#releases-附件速查)
 3. [详细安装与上手指南（给人类看）](#详细安装与上手指南给人类看)
 4. [自动化安装与验收手册（给 AI Agent 看）](#自动化安装与验收手册给-ai-agent-看)
 5. [详细日志录制与诊断包导出说明（遇到问题怎么反馈）](#详细日志录制与诊断包导出说明遇到问题怎么反馈)
@@ -43,27 +43,20 @@
 ### 核心特性一览
 
 - **全新统一控制台（`:18080`）**：零外部 CDN 离线运行，深色座舱默认 + 自动跟随浅色 + 手动切换；整合「**概览与设备 / 车机与省电 / 网络与域名 / 系统与更新**」4 个标签页，无需反复跳转 OpenWrt 后台即可完成配对、定时省电、特斯拉模式、声音路由、域名端口、镜像测速升级、实时硬件状态监控与在线日志查看。
-- **一键在线升级与国内镜像测速**：内置 GitHub 直连 + 多个国内加速镜像并行测速，升级前强制通过官方 `SHA256SUMS.txt` 校验完整性，按平台自动匹配正确安装包。
+- **一键在线升级与国内镜像测速**：内置 GitHub 直连 + 多个国内加速镜像并行测速，支持 **15 秒下载停滞自动切镜像、HTTP 断点续传与一键取消/重试**，升级前强制通过官方 `SHA256SUMS.txt` 校验完整性。
 - **车机后台定时省电 & 极速重连**：关闭车机浏览器或切后台超过设定时间（默认 5 分钟，控制台随时热修改）自动断开无线 CarPlay 降低手机发热，切回即零延迟重连。
 - **多网段安全访问**：自动同步 OpenWrt 防火墙 `input=ACCEPT` 信任区域（兼容热点 `100.96.0.0/24` 及 WireGuard 等信任内网管理），同时严格拒绝外网访问。
 
 ---
 
-## Releases 附件速查（该下哪一个？）
+## Releases 附件速查
 
-请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，**按你的设备系统选择其中 1 个主包即可（无需全下）**（当前最新版本为 **`v0.3.3`**）：
+请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 2 个文件（当前最新版本为 **`v0.3.4`**）：
 
-> **⚠️ 关于 Debian / Armbian 版本的说明**：Debian / Armbian ARM64 安装包（`.deb` / `-debian-arm64.run`）已完成单元测试、包结构审计与 ARM64 交叉编译校验，但**尚未在真实 Debian / Armbian 硬件上完整实机测试**；中兴 F50 OpenWrt 版本已经过完整真机与实车验收。欢迎 N1 / 香橙派 / 树莓派用户尝鲜并附诊断包反馈！
-
-| 附件文件名 | 适用系统与用途 | 验证状态 / 推荐度 |
+| 附件文件名 | 用途与说明 | 验证状态 |
 |---|---|---|
-| **`dashplay-go-0.3.3-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本通用一键包**（TTYD / SSH 直接 `sh` 安装，支持升级与回退） | **F50 已实测 · 首选** |
-| **`dashplay-go-0.3.3-f50-arm64.apk`** | **OpenWrt 25.12+（`apk`）标准软件包**（安装后纳入 LuCI「系统 → 软件包」管理） | **F50 已实测** |
-| **`dashplay-go_0.3.3-1_aarch64_generic.ipk`** | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持旧版 LuCI 网页直接上传） | 结构审计通过 |
-| **`dashplay-go-0.3.3-f50-arm64.tar.gz`** | OpenWrt / F50 离线归档包（适合手动审查或固件集成） | 结构审计通过 |
-| **`dashplay-go_0.3.3-1_arm64.deb`** | **Debian / Armbian / Ubuntu ARM64 标准 `.deb` 包**（`systemd` 托管，支持自建热点与复用 Wi-Fi） | **⚠️ 未经真机测试（实验性）** |
-| **`dashplay-go-0.3.3-debian-arm64.run`** | **Debian / Armbian / Ubuntu ARM64 通用自解压包**（亦供在线更新器调用） | **⚠️ 未经真机测试（实验性）** |
-| `*.sha256` / `SHA256SUMS.txt` | SHA-256 校验文件与汇总校验清单 | 完整性核验 |
+| **`dashplay-go-0.3.4-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本唯一通用安装包**（兼容 25.12+ `apk` 与 24.10- `opkg`，安装时自动安全卸载原版 Java/Python 旧包释放 ~90–100 MB 空间，同时 100% 保留原有配置、配对与认证文件） | **F50 真机已实测** |
+| **`SHA256SUMS.txt`** | SHA-256 校验清单（供命令行验签与控制台在线升级查版本/核验完整性） | 完整性核验 |
 
 ---
 
@@ -74,12 +67,11 @@
 1. **确认设备与系统**：
    - **中兴 F50**：已刷 OpenWrt（ARM64 / `aarch64`，5.4 / 6.x 内核均支持），可通过网页打开 OpenWrt 后台（如 `http://192.168.1.1/`、`http://192.168.77.1/` 或 `http://100.96.0.1/`），且知道 `root` 密码。
    - **不会动你现有的网络与哨兵系统**：全新安装默认关闭特斯拉模式（`tesla_mode=0`、`shared_lan=0`），`wifi=auto` 仅**只读**获取现有 Wi-Fi 信息，**绝不修改**你的 Wi-Fi 热点配置、原 LAN 网段与防火墙；且安装前在 F50 上看不到 `/sys/class/bluetooth/hci0` 或 `hciconfig` 是**正常现象**（装完启动后由程序自带的私有 BlueZ 自动初始化拉起，切勿手动装系统 `bluez-daemon`）。
-   - **Debian / Armbian 盒子（实验性）**：ARM64 架构，带支持 AP 或正常联网的无线网卡与可用蓝牙适配器，具备 `sudo` / `root` 权限。
 2. **确认网络（国内下载加速）**：
    - 如果盒子直连 GitHub 较慢，可以把下面命令中的 `https://github.com/...` 前面加上任意可用镜像前缀（例如 `https://gh-proxy.com/https://github.com/...`），或者先用电脑/手机从 Releases 页面下载安装包，再上传到盒子 `/tmp/` 目录安装。
-3. **关于 CarPlay 认证文件（重要）**：
-   - **已经装过原版 DashPlay 或旧版 DashPlay Go 的老用户**：**不需要重新准备任何文件！** 本安装包会自动保留你原有的配置、已配对手机、证书和 `/opt/dashplay/identity/offline-mfi/` 认证文件，直接无损升级。
-   - **全新未装过 DashPlay 的新盒子**：出于安全与合规原因，公开安装包不含 CarPlay 离线认证密钥（`certificate.p7b` 和 `identity.pk8`）。但**缺少它们不影响安装和启动**：装完即可直接打开 `:18080` 控制台并配对 iPhone；随后按下面「第二步」放入认证文件，CarPlay 会在几秒内自动拉起（无需重启）。
+3. **关于从原版平滑升级 & CarPlay 认证文件（重要）**：
+   - **已经装过原版 DashPlay 或旧版 DashPlay Go 的老用户**：**不需要提前手动卸载，也不需要重新准备任何文件！** 安装包会自动备份 `/etc/config/dashplay`，安全卸载原版 `dashplay` / `dashplay-jre` / 旧版 `luci-app-dashplay` 及旧版 `dashplay-go` 软件包记录（自动释放约 90 MB 闪存空间并消除启动脚本冲突），再无损还原你原有的全部配置、已配对手机、TLS 证书与 `/opt/dashplay/identity/offline-mfi/` 认证文件。
+   - **全新未装过 DashPlay 的新盒子**：出于安全与合规原因，公开安装包不含 CarPlay 离线认证密钥（`certificate.p7b` 和 `identity.pk8`）。但**缺少它们不影响安装和启动**：装完即可直接打开 `:18080` 控制台并配对 iPhone；随后按下面「第二步」在控制台一键上传或提取放入认证文件，CarPlay 会在几秒内自动拉起（无需重启）。
 
 ---
 
@@ -92,57 +84,26 @@
 3. 如果直连 GitHub 慢，先点击「下载加速镜像与测速」里的 **「开始测速」**，选最快的镜像（或保持「自动选择最快源」）；
 4. 点击 **「检查更新」** → 发现新版本后点击 **「立即升级」**，等待约 10 秒自动校验并平滑重启即完成。
 
-#### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版升级（推荐 `.run` 或 `.apk`）
+#### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版无损升级（统一 `.run` 一键包）
 
-无需电脑装额外工具！用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下面任意一种方式（以下以当前最新版 **`v0.3.3`** 为例）：
+无需电脑装额外工具！OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统一使用 `dashplay-go-0.3.4-f50-arm64.run`，且与控制台在线升级保持 100% 同一套安装体系，彻底杜绝新旧包冲突。
 
-- **方式 1：一键自解压包 `.run`（推荐，OpenWrt 全版本通用）**
+用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.3.4`** 为例）：
 
-  ```sh
-  VER="0.3.3"
-  cd /tmp && \
-  wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
-  wget -O "dashplay-go-${VER}-f50-arm64.run.sha256" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run.sha256" && \
-  sha256sum -c "dashplay-go-${VER}-f50-arm64.run.sha256" && \
-  sh "dashplay-go-${VER}-f50-arm64.run" && \
-  rm -f /tmp/dashplay-go-${VER}-f50-arm64.run*
-  ```
-
-- **方式 2：OpenWrt 25.12+ 安装 `.apk`（可在 LuCI「系统 → 软件包」管理与卸载）**
-
-  > 💡 **为什么不能直接在 OpenWrt 25.12 网页点击「上传软件包」？**  
-  > OpenWrt 25.12 网页上传按钮固定执行 `apk add /tmp/upload.apk`（不带 `--allow-untrusted`），会拦截所有非官方私钥签名的第三方 `.apk` 并报 `UNTRUSTED signature`。请在「系统 → TTYD 终端」或 SSH 中执行下方命令：
-
-  ```sh
-  VER="0.3.3"
-  cd /tmp && \
-  wget -O "dashplay-go-${VER}-f50-arm64.apk" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.apk" && \
-  apk add --allow-untrusted --no-network "/tmp/dashplay-go-${VER}-f50-arm64.apk" && \
-  rm -f "/tmp/dashplay-go-${VER}-f50-arm64.apk"
-  ```
-
-- **方式 3：OpenWrt 24.10 及更早版本（`opkg`）网页上传 `.ipk`**
-
-  1. 在电脑或手机上下载 `dashplay-go_0.3.3-1_aarch64_generic.ipk`；
-  2. 打开 OpenWrt 网页后台 → **系统 → 软件包 → 上传软件包**；
-  3. 选中刚下载的 `.ipk` 文件点击安装即可。
+```sh
+VER="0.3.4"
+cd /tmp && \
+wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
+wget -O "SHA256SUMS.txt" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/SHA256SUMS.txt" && \
+sha256sum -c "SHA256SUMS.txt" && \
+sh "dashplay-go-${VER}-f50-arm64.run" && \
+rm -f "/tmp/dashplay-go-${VER}-f50-arm64.run" /tmp/SHA256SUMS.txt
+```
 
 > **国内直连下载失败怎么办？**  
 > 在上面命令里的 `https://github.com/...` 前面加上镜像前缀，例如把下载地址改为：  
-> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.3/...`
-
-#### 场景 C：Debian / Armbian / Ubuntu ARM64 盒子安装（⚠️ 实验性，未经真机测试）
-
-在 SSH 终端中执行（以下以当前最新版 **`v0.3.3`** 为例）：
-
-```sh
-VER="0.3.3"
-cd /tmp && \
-wget -O "dashplay-go_${VER}-1_arm64.deb" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go_${VER}-1_arm64.deb" && \
-sudo apt update && \
-sudo apt install -y "./dashplay-go_${VER}-1_arm64.deb" && \
-rm -f "/tmp/dashplay-go_${VER}-1_arm64.deb"
-```
+> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.4/...`  
+> （或者先在电脑/手机上从 Releases 页面下载 `.run` 上传到盒子 `/tmp/`，再执行 `sh /tmp/dashplay-go-0.3.4-f50-arm64.run`。）
 
 ---
 
@@ -248,28 +209,16 @@ Release API：`https://api.github.com/repos/fxzma/dashplay-go/releases/latest`�
 
 | 探测结果 (`OS` + `PKG`) | 推荐下载资产文件名 | 说明 |
 |---|---|---|
-| `OS=openwrt` + `PKG=apk` | `dashplay-go-${VER}-f50-arm64.apk` 或 `dashplay-go-${VER}-f50-arm64.run` | F50 已实测；安装 `.apk` 必须加 `--allow-untrusted --no-network` |
-| `OS=openwrt` + `PKG=opkg` | `dashplay-go-${VER}-f50-arm64.run` 或 `dashplay-go_${VER}-1_aarch64_generic.ipk` | 旧版 OpenWrt 通用 |
-| `OS=debian/ubuntu/armbian` + `PKG=apt` | `dashplay-go_${VER}-1_arm64.deb` | 实验性（未真机测试），须在结果中提醒用户 |
+| `OS=openwrt`（`apk` / `opkg` 全版本通用） | `dashplay-go-${VER}-f50-arm64.run` | F50 真机已实测；内置安全卸载原版 Java/Python 旧包及旧 `dashplay-go` 记录并无损保留配置与认证文件 |
 
 ### Step 2：校验并执行非交互安装
 
 ```sh
-# 1. 下载包与校验文件后先验签
-sha256sum -c "<pkg>.sha256"   # 必须返回 OK，否则中止
+# 1. 下载 .run 与 SHA256SUMS.txt 后先验签
+cd /tmp && sha256sum -c "SHA256SUMS.txt"   # 必须返回 OK，否则中止
 
-# 2. 按包类型执行其一：
-# [OpenWrt .run]
+# 2. 执行 OpenWrt / ZTE F50 统一安装包
 sh "/tmp/dashplay-go-${VER}-f50-arm64.run"
-
-# [OpenWrt 25.12+ .apk]
-apk add --allow-untrusted --no-network "/tmp/dashplay-go-${VER}-f50-arm64.apk"
-
-# [OpenWrt 24.10- .ipk]
-opkg install "/tmp/dashplay-go_${VER}-1_aarch64_generic.ipk"
-
-# [Debian / Armbian .deb]
-sudo apt-get update && sudo apt-get install -y "/tmp/dashplay-go_${VER}-1_arm64.deb"
 ```
 
 ### Step 2.5：部署 CarPlay 认证文件（仅全新设备 `MFI=missing` 时执行）
@@ -443,32 +392,11 @@ tail -f /var/run/dashplay/bluetooth.log
 # 命令行导出脱敏完整诊断包
 /opt/dashplay/bin/dashplay diag export /tmp/dashplay-diag.tar.gz
 
-# 卸载（.apk 安装方式，亦可在 LuCI「系统 → 软件包」直接卸载）
-apk del dashplay-go
-
-# 卸载（.run 安装方式；保留配置、配对与证书，有原版备份时自动恢复原启动脚本）
-sh dashplay-go-0.3.3-f50-arm64.run --uninstall
+# 卸载（默认保留配置、已配对手机与认证文件）
+sh dashplay-go-0.3.4-f50-arm64.run --uninstall
 
 # 彻底清理全部文件与配置
-sh dashplay-go-0.3.3-f50-arm64.run --uninstall --purge
-```
-
-### Debian / Armbian（实验性）
-
-```sh
-# 查看服务状态与日志
-sudo systemctl status dashplay
-sudo journalctl -u dashplay -f
-
-# 启动 / 停止 / 重启
-sudo systemctl restart dashplay
-
-# 命令行导出脱敏完整诊断包
-sudo /opt/dashplay/bin/dashplay diag export /tmp/dashplay-diag.tar.gz
-
-# 卸载（保留配置与认证文件） / 彻底清理
-sudo apt remove dashplay-go
-sudo apt purge dashplay-go
+sh dashplay-go-0.3.4-f50-arm64.run --uninstall --purge
 ```
 
 ---
