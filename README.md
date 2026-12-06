@@ -51,11 +51,11 @@
 
 ## Releases 附件速查
 
-请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 2 个文件（当前最新版本为 **`v0.3.4`**）：
+请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 2 个文件（当前最新版本为 **`v0.3.5`**）：
 
 | 附件文件名 | 用途与说明 | 验证状态 |
 |---|---|---|
-| **`dashplay-go-0.3.4-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本唯一通用安装包**（兼容 25.12+ `apk` 与 24.10- `opkg`，安装时自动安全卸载原版 Java/Python 旧包释放 ~90–100 MB 空间，同时 100% 保留原有配置、配对与认证文件） | **F50 真机已实测** |
+| **`dashplay-go-0.3.5-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本唯一通用安装包**（兼容 25.12+ `apk` 与 24.10- `opkg`，安装时自动安全卸载原版 Java/Python 旧包释放 ~90–100 MB 空间，同时 100% 保留原有配置、配对与认证文件） | **F50 真机已实测** |
 | **`SHA256SUMS.txt`** | SHA-256 校验清单（供命令行验签与控制台在线升级查版本/核验完整性） | 完整性核验 |
 
 ---
@@ -86,12 +86,12 @@
 
 #### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版无损升级（统一 `.run` 一键包）
 
-无需电脑装额外工具！OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统一使用 `dashplay-go-0.3.4-f50-arm64.run`，且与控制台在线升级保持 100% 同一套安装体系，彻底杜绝新旧包冲突。
+无需电脑装额外工具！OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统一使用 `dashplay-go-0.3.5-f50-arm64.run`，且与控制台在线升级保持 100% 同一套安装体系，彻底杜绝新旧包冲突。
 
-用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.3.4`** 为例）：
+用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.3.5`** 为例）：
 
 ```sh
-VER="0.3.4"
+VER="0.3.5"
 cd /tmp && \
 wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
 wget -O "SHA256SUMS.txt" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/SHA256SUMS.txt" && \
@@ -102,8 +102,8 @@ rm -f "/tmp/dashplay-go-${VER}-f50-arm64.run" /tmp/SHA256SUMS.txt
 
 > **国内直连下载失败怎么办？**  
 > 在上面命令里的 `https://github.com/...` 前面加上镜像前缀，例如把下载地址改为：  
-> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.4/...`  
-> （或者先在电脑/手机上从 Releases 页面下载 `.run` 上传到盒子 `/tmp/`，再执行 `sh /tmp/dashplay-go-0.3.4-f50-arm64.run`。）
+> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.5/...`  
+> （或者先在电脑/手机上从 Releases 页面下载 `.run` 上传到盒子 `/tmp/`，再执行 `sh /tmp/dashplay-go-0.3.5-f50-arm64.run`。）
 
 ---
 
@@ -393,10 +393,10 @@ tail -f /var/run/dashplay/bluetooth.log
 /opt/dashplay/bin/dashplay diag export /tmp/dashplay-diag.tar.gz
 
 # 卸载（默认保留配置、已配对手机与认证文件）
-sh dashplay-go-0.3.4-f50-arm64.run --uninstall
+sh dashplay-go-0.3.5-f50-arm64.run --uninstall
 
 # 彻底清理全部文件与配置
-sh dashplay-go-0.3.4-f50-arm64.run --uninstall --purge
+sh dashplay-go-0.3.5-f50-arm64.run --uninstall --purge
 ```
 
 ---
