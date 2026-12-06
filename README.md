@@ -51,18 +51,18 @@
 
 ## Releases 附件速查（该下哪一个？）
 
-请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，**按你的设备系统选择其中 1 个主包即可（无需全下）**（当前最新版本为 **`v0.3.1`**）：
+请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，**按你的设备系统选择其中 1 个主包即可（无需全下）**（当前最新版本为 **`v0.3.2`**）：
 
 > **⚠️ 关于 Debian / Armbian 版本的说明**：Debian / Armbian ARM64 安装包（`.deb` / `-debian-arm64.run`）已完成单元测试、包结构审计与 ARM64 交叉编译校验，但**尚未在真实 Debian / Armbian 硬件上完整实机测试**；中兴 F50 OpenWrt 版本已经过完整真机与实车验收。欢迎 N1 / 香橙派 / 树莓派用户尝鲜并附诊断包反馈！
 
 | 附件文件名 | 适用系统与用途 | 验证状态 / 推荐度 |
 |---|---|---|
-| **`dashplay-go-0.3.1-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本通用一键包**（TTYD / SSH 直接 `sh` 安装，支持升级与回退） | **F50 已实测 · 首选** |
-| **`dashplay-go-0.3.1-f50-arm64.apk`** | **OpenWrt 25.12+（`apk`）标准软件包**（安装后纳入 LuCI「系统 → 软件包」管理） | **F50 已实测** |
-| **`dashplay-go_0.3.1-1_aarch64_generic.ipk`** | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持旧版 LuCI 网页直接上传） | 结构审计通过 |
-| **`dashplay-go-0.3.1-f50-arm64.tar.gz`** | OpenWrt / F50 离线归档包（适合手动审查或固件集成） | 结构审计通过 |
-| **`dashplay-go_0.3.1-1_arm64.deb`** | **Debian / Armbian / Ubuntu ARM64 标准 `.deb` 包**（`systemd` 托管，支持自建热点与复用 Wi-Fi） | **⚠️ 未经真机测试（实验性）** |
-| **`dashplay-go-0.3.1-debian-arm64.run`** | **Debian / Armbian / Ubuntu ARM64 通用自解压包**（亦供在线更新器调用） | **⚠️ 未经真机测试（实验性）** |
+| **`dashplay-go-0.3.2-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本通用一键包**（TTYD / SSH 直接 `sh` 安装，支持升级与回退） | **F50 已实测 · 首选** |
+| **`dashplay-go-0.3.2-f50-arm64.apk`** | **OpenWrt 25.12+（`apk`）标准软件包**（安装后纳入 LuCI「系统 → 软件包」管理） | **F50 已实测** |
+| **`dashplay-go_0.3.2-1_aarch64_generic.ipk`** | **OpenWrt 24.10 及更早版本（`opkg`）软件包**（支持旧版 LuCI 网页直接上传） | 结构审计通过 |
+| **`dashplay-go-0.3.2-f50-arm64.tar.gz`** | OpenWrt / F50 离线归档包（适合手动审查或固件集成） | 结构审计通过 |
+| **`dashplay-go_0.3.2-1_arm64.deb`** | **Debian / Armbian / Ubuntu ARM64 标准 `.deb` 包**（`systemd` 托管，支持自建热点与复用 Wi-Fi） | **⚠️ 未经真机测试（实验性）** |
+| **`dashplay-go-0.3.2-debian-arm64.run`** | **Debian / Armbian / Ubuntu ARM64 通用自解压包**（亦供在线更新器调用） | **⚠️ 未经真机测试（实验性）** |
 | `*.sha256` / `SHA256SUMS.txt` | SHA-256 校验文件与汇总校验清单 | 完整性核验 |
 
 ---
@@ -72,13 +72,14 @@
 ### 安装前准备（先确认 3 件事）
 
 1. **确认设备与系统**：
-   - **中兴 F50**：已刷 OpenWrt（ARM64 / `aarch64`），可通过网页打开 OpenWrt 后台（通常为 `http://192.168.1.1/` 或 `http://100.96.0.1/`），且知道 `root` 密码。
+   - **中兴 F50**：已刷 OpenWrt（ARM64 / `aarch64`，5.4 / 6.x 内核均支持），可通过网页打开 OpenWrt 后台（如 `http://192.168.1.1/`、`http://192.168.77.1/` 或 `http://100.96.0.1/`），且知道 `root` 密码。
+   - **不会动你现有的网络与哨兵系统**：全新安装默认关闭特斯拉模式（`tesla_mode=0`、`shared_lan=0`），`wifi=auto` 仅**只读**获取现有 Wi-Fi 信息，**绝不修改**你的 Wi-Fi 热点配置、原 LAN 网段与防火墙；且安装前在 F50 上看不到 `/sys/class/bluetooth/hci0` 或 `hciconfig` 是**正常现象**（装完启动后由程序自带的私有 BlueZ 自动初始化拉起，切勿手动装系统 `bluez-daemon`）。
    - **Debian / Armbian 盒子（实验性）**：ARM64 架构，带支持 AP 或正常联网的无线网卡与可用蓝牙适配器，具备 `sudo` / `root` 权限。
 2. **确认网络（国内下载加速）**：
    - 如果盒子直连 GitHub 较慢，可以把下面命令中的 `https://github.com/...` 前面加上任意可用镜像前缀（例如 `https://gh-proxy.com/https://github.com/...`），或者先用电脑/手机从 Releases 页面下载安装包，再上传到盒子 `/tmp/` 目录安装。
 3. **关于 CarPlay 认证文件（重要）**：
    - **已经装过原版 DashPlay 或旧版 DashPlay Go 的老用户**：**不需要重新准备任何文件！** 本安装包会自动保留你原有的配置、已配对手机、证书和 `/opt/dashplay/identity/offline-mfi/` 认证文件，直接无损升级。
-   - **全新未装过 DashPlay 的新盒子**：出于安全与合规原因，公开安装包不含 CarPlay 离线认证密钥。你需要自备 `certificate.p7b` 与 `identity.pk8`，安装完程序后按下面第 3 步放入指定目录即可启动 CarPlay。
+   - **全新未装过 DashPlay 的新盒子**：出于安全与合规原因，公开安装包不含 CarPlay 离线认证密钥（`certificate.p7b` 和 `identity.pk8`）。但**缺少它们不影响安装和启动**：装完即可直接打开 `:18080` 控制台并配对 iPhone；随后按下面「第二步」放入认证文件，CarPlay 会在几秒内自动拉起（无需重启）。
 
 ---
 
@@ -93,12 +94,12 @@
 
 #### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版升级（推荐 `.run` 或 `.apk`）
 
-无需电脑装额外工具！用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下面任意一种方式（以下以当前最新版 **`v0.3.1`** 为例）：
+无需电脑装额外工具！用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下面任意一种方式（以下以当前最新版 **`v0.3.2`** 为例）：
 
 - **方式 1：一键自解压包 `.run`（推荐，OpenWrt 全版本通用）**
 
   ```sh
-  VER="0.3.1"
+  VER="0.3.2"
   cd /tmp && \
   wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
   wget -O "dashplay-go-${VER}-f50-arm64.run.sha256" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run.sha256" && \
@@ -113,7 +114,7 @@
   > OpenWrt 25.12 网页上传按钮固定执行 `apk add /tmp/upload.apk`（不带 `--allow-untrusted`），会拦截所有非官方私钥签名的第三方 `.apk` 并报 `UNTRUSTED signature`。请在「系统 → TTYD 终端」或 SSH 中执行下方命令：
 
   ```sh
-  VER="0.3.1"
+  VER="0.3.2"
   cd /tmp && \
   wget -O "dashplay-go-${VER}-f50-arm64.apk" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.apk" && \
   apk add --allow-untrusted --no-network "/tmp/dashplay-go-${VER}-f50-arm64.apk" && \
@@ -122,20 +123,20 @@
 
 - **方式 3：OpenWrt 24.10 及更早版本（`opkg`）网页上传 `.ipk`**
 
-  1. 在电脑或手机上下载 `dashplay-go_0.3.1-1_aarch64_generic.ipk`；
+  1. 在电脑或手机上下载 `dashplay-go_0.3.2-1_aarch64_generic.ipk`；
   2. 打开 OpenWrt 网页后台 → **系统 → 软件包 → 上传软件包**；
   3. 选中刚下载的 `.ipk` 文件点击安装即可。
 
 > **国内直连下载失败怎么办？**  
 > 在上面命令里的 `https://github.com/...` 前面加上镜像前缀，例如把下载地址改为：  
-> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.1/...`
+> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.2/...`
 
 #### 场景 C：Debian / Armbian / Ubuntu ARM64 盒子安装（⚠️ 实验性，未经真机测试）
 
-在 SSH 终端中执行（以下以当前最新版 **`v0.3.1`** 为例）：
+在 SSH 终端中执行（以下以当前最新版 **`v0.3.2`** 为例）：
 
 ```sh
-VER="0.3.1"
+VER="0.3.2"
 cd /tmp && \
 wget -O "dashplay-go_${VER}-1_arm64.deb" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go_${VER}-1_arm64.deb" && \
 sudo apt update && \
@@ -147,18 +148,35 @@ rm -f "/tmp/dashplay-go_${VER}-1_arm64.deb"
 
 ### 第二步：放入 CarPlay 认证文件（仅全新设备需要；老用户跳过）
 
-如果你是全新安装（以前从未在这台盒子上装过 DashPlay），打开控制台会看到顶部黄色提示「还缺 CarPlay 认证文件」。请将你自备的 `certificate.p7b` 和 `identity.pk8` 上传到盒子：
+> 即使尚未放入这两个文件，DashPlay Go 也**已经正常启动**，`:18080` 控制台与 F50 蓝牙均已就绪（控制台顶部会显示黄色提示「还缺 CarPlay 认证文件」）。放好以下两个文件后，程序会在 **2–5 秒内自动检测到并拉起 CarPlay**，无需重启服务。
+
+目标路径：
+- `/opt/dashplay/identity/offline-mfi/certificate.p7b`
+- `/opt/dashplay/identity/offline-mfi/identity.pk8`
+
+**方式 A：如果你已有自己的认证文件（或从旧盒子迁移）**
+
+将两个文件上传到 `/opt/dashplay/identity/offline-mfi/` 并设置权限：
 
 ```sh
 mkdir -p /opt/dashplay/identity/offline-mfi
-# 将 certificate.p7b 与 identity.pk8 放入 /opt/dashplay/identity/offline-mfi/
 chmod 700 /opt/dashplay/identity /opt/dashplay/identity/offline-mfi
 chmod 600 /opt/dashplay/identity/offline-mfi/certificate.p7b /opt/dashplay/identity/offline-mfi/identity.pk8
+```
 
-# OpenWrt 重启服务：
-/etc/init.d/dashplay restart
-# Debian / Armbian 重启服务：
-# sudo systemctl restart dashplay
+**方式 B：全新用户按上游做法从公开 DiPlay 发布包自助提取**
+
+> **提示**：该身份为社区共用的实验性 MFi 身份，并非 Apple 官方认证产品，苹果可能随时在系统更新中令其失效；仅限个人实验自用，请勿公开分发、出售或上传至任何公共仓库。
+
+在你的**电脑**上（Windows / macOS / Linux，需有 Python 3）从 [DiPlay 官方 Releases](https://github.com/shihabal3amri/DiPlay/releases) 下载最新 `DiPlay-*.apk`（国内慢可加镜像前缀）并校验 SHA-256 后，解压出 `assets/offline-mfi/certificate.p7b` 与 `assets/offline-mfi/identity.pk8`，再传到盒子 `/opt/dashplay/identity/offline-mfi/`（也可直接让 AI 助手按下方 AI 手册 Step 2.5 自动校验并完成提取与部署）。
+
+放好后可在盒子上校验私钥与证书是否匹配（输出 `IDENTITY_MATCH` 即有效）：
+
+```sh
+cd /opt/dashplay/identity/offline-mfi && chmod 600 identity.pk8 certificate.p7b && \
+openssl pkey -inform DER -in identity.pk8 -pubout -outform DER -out /tmp/k.pub && \
+openssl pkcs7 -inform DER -in certificate.p7b -print_certs | openssl x509 -pubkey -noout | openssl pkey -pubin -outform DER -out /tmp/c.pub && \
+cmp -s /tmp/k.pub /tmp/c.pub && echo "IDENTITY_MATCH" ; rm -f /tmp/k.pub /tmp/c.pub
 ```
 
 ---
@@ -175,7 +193,7 @@ chmod 600 /opt/dashplay/identity/offline-mfi/certificate.p7b /opt/dashplay/ident
 3. **（按需）调整车机与省电策略**：
    - 切换到 **「车机与省电」**：
      - **定时省电**：建议保持默认 **5 分钟**（下车或关闭车机网页 5 分钟后自动断开无线 CarPlay，防止手机在包里发烫掉电）；
-     - **特斯拉模式**：特斯拉车主建议开启，自动启用离线联网检测应答并适配车机浏览器；
+     - **特斯拉模式**：默认关闭（不改动原局域网 IP）；**特斯拉车主**可按需开启（注意：开启特斯拉模式后，OpenWrt 路由器的 LAN 地址会切换至 `100.96.0.1/24` 以绕过特斯拉浏览器对普通私网段的限制，切换后设备需重连 Wi-Fi 并改用 `http://100.96.0.1:18080/` 访问）；
      - **导航播报出口**：可选择走 CarPlay 网页声音或走手机原车蓝牙。
 4. **（推荐）配置域名与 HTTPS 证书**：
    - 切换到 **「网络与域名」**：
@@ -194,27 +212,37 @@ chmod 600 /opt/dashplay/identity/offline-mfi/certificate.p7b /opt/dashplay/ident
 
 1. **绝不覆盖或删除用户持久化资产**：严禁删除或清空 `/etc/config/dashplay`、`/opt/dashplay/identity/`、`/opt/dashplay/state/`（除非用户明确要求 `--purge` 彻底抹除）。
 2. **绝不泄露任何敏感凭据**：严禁在对话输出、日志或工单中打印 Wi-Fi 密码、DDNS Token、WireGuard 私钥、`browser-token` 或 MFi 私钥内容。
-3. **绝不伪造或私自下载来源不明的 MFi 密钥**：如果目标设备缺少 `/opt/dashplay/identity/offline-mfi/{certificate.p7b,identity.pk8}`，只应如实报告并指引用户自行放入，不得编造占位文件。
-4. **OpenWrt Dropbear 无 SFTP**：向 OpenWrt 设备传文件时不要依赖 `sftp`，请通过 SSH 标准输入管道传输（例如 `ssh root@<IP> "cat > /tmp/pkg.run" < local.run`）或直接在设备端 `wget`。
-5. **安装前必做 SHA-256 校验**：所有从 GitHub 或镜像下载的安装包必须核对官方 `SHA256SUMS.txt` 或对应 `.sha256` 文件后才允许执行安装。
+3. **MFi 认证文件合规规则**：严禁编造占位文件，严禁上传或公开分发认证文件；全新机缺少认证文件**绝不阻断安装与控制台验收**。若用户没有自己的文件，先向用户一句话说明「这是社区共用的实验性身份，苹果可能随时令其失效，仅供个人自用」，获得用户明确同意后再按 Step 2.5 从 DiPlay 官方 Releases 校验 SHA-256 提取。
+4. **绝不擅自改用户的网络配置与系统蓝牙栈**：全新安装默认 `tesla_mode=0`、`shared_lan=0`、`wifi=auto`（仅只读现有 Wi-Fi），**绝不修改 `/etc/config/wireless`、原 LAN IP 或防火墙**，可与哨兵系统等已有服务和平共存。仅在用户确认需要特斯拉模式并已知晓 LAN 地址会变更为 `100.96.0.1/24` 后才可开启 `tesla_mode=1`。**严禁在 F50 上执行 `apk add bluez-daemon`**（与 F50 5.4 内核冲突，DashPlay Go 已内置私有 BlueZ 5.83）。
+5. **OpenWrt Dropbear 无 SFTP**：向 OpenWrt 设备传文件时不要依赖 `sftp`，请通过 SSH 标准输入管道传输（例如 `ssh root@<IP> "cat > /tmp/pkg.run" < local.run`）或直接在设备端 `wget`。
+6. **安装前必做 SHA-256 校验**：所有从 GitHub 或镜像下载的安装包必须核对官方 `SHA256SUMS.txt` 或对应 `.sha256` 文件后才允许执行安装。
 
 ### Step 0：只读环境探测（1 条命令收集全部决策依据）
 
 在目标设备上执行（纯只读，无副作用）：
 
 ```sh
-echo "ARCH=$(uname -m)"
+echo "ARCH=$(uname -m) KERNEL=$(uname -r)"
 [ -f /etc/openwrt_release ] && echo "OS=openwrt" || echo "OS=$(. /etc/os-release 2>/dev/null && echo "${ID:-linux}")"
 command -v apk >/dev/null 2>&1 && echo "PKG=apk" || (command -v opkg >/dev/null 2>&1 && echo "PKG=opkg" || (command -v apt-get >/dev/null 2>&1 && echo "PKG=apt" || echo "PKG=unknown"))
 [ -d /opt/dashplay ] && echo "EXISTING=1" || echo "EXISTING=0"
 [ -s /opt/dashplay/identity/offline-mfi/certificate.p7b ] && [ -s /opt/dashplay/identity/offline-mfi/identity.pk8 ] && echo "MFI=ok" || echo "MFI=missing"
-[ -d /sys/class/bluetooth/hci0 ] && echo "BT=ready" || echo "BT=missing"
+if [ -x /opt/mu300/bin/mu300-bt-init ]; then
+  MOD=$(find /lib/modules -name 'sprdbt_tty.ko*' 2>/dev/null | head -n 1)
+  [ -n "$MOD" ] && echo "BT=f50_ready_after_install" || echo "BT=f50_missing_sprdbt_tty"
+elif [ -d /sys/class/bluetooth/hci0 ]; then
+  echo "BT=ready"
+else
+  echo "BT=missing"
+fi
 df -m /opt /tmp 2>/dev/null || df -m / /tmp
 ```
 
-**前置门禁检查**：
-- `ARCH` 必须为 `aarch64`；否则停止并告知用户当前版本仅提供 ARM64 二进制。
-- `/tmp` 与 `/opt`（或根分区）可用空间建议 ≥ `25 MB`。
+**前置门禁与 AI 常见误判防坑说明（必读）**：
+- `ARCH` 必须为 `aarch64`；`/tmp` 与 `/opt`（或根分区）可用空间建议 ≥ `25 MB`；F50 的 `5.4.254` 内核完全受支持。
+- **⚠️ 不要把 F50 装前的空蓝牙误判为无硬件**：全新 ZTE F50 在安装并启动 DashPlay Go 之前，`/sys/class/bluetooth/` **本来就是空的**，且系统无 `hciconfig`！只要上面返回 `BT=f50_ready_after_install`（即存在 `mu300-bt-init` 与 `sprdbt_tty.ko`），就代表 F50 蓝牙硬件完好，装完启动后由内置 `board-f50` + `/opt/dashplay-bluez` 自动拉起 `hci0`。
+- **⚠️ 不要把全新机 `MFI=missing` 误判为“装了起不来”**：`v0.3.2+` 即使缺 MFi 文件也会照常启动服务、拉起 F50 蓝牙并开放 `:18080` 控制台；随后按 Step 2.5 放好文件，CarPlay 会在 2–5 秒内自动拉起。
+- **⚠️ 不要把 `wifi=auto` 误判为“会覆盖现有热点”**：在 OpenWrt 上 `wifi=auto` 是**只读**读取现有 Wi-Fi 参数；全新安装默认 `tesla_mode=0`、`shared_lan=0`，**不会修改用户现有 Wi-Fi、LAN IP 或防火墙**。
 
 ### Step 1：按系统自动选包并获取最新 Release
 
@@ -248,29 +276,84 @@ opkg install "/tmp/dashplay-go_${VER}-1_aarch64_generic.ipk"
 sudo apt-get update && sudo apt-get install -y "/tmp/dashplay-go_${VER}-1_arm64.deb"
 ```
 
+### Step 2.5：部署 CarPlay 认证文件（仅全新设备 `MFI=missing` 时执行）
+
+- 若用户已有自己的 `identity.pk8` 与 `certificate.p7b`：直接传输至设备 `/opt/dashplay/identity/offline-mfi/`（权限 `600`，严禁覆盖已有有效文件）。
+- 若用户没有：先向用户说明*“这是社区共用的实验性 MFi 身份，苹果可能随时令其失效，仅供个人自用”*，征得用户同意后，在**运行 AI 的本机**（Python 3，无需目标设备装 `unzip`）执行下方经 SHA-256 校验的提取脚本：
+
+```python
+import hashlib, io, json, os, pathlib, sys, urllib.request, zipfile
+
+os.umask(0o077)
+out = pathlib.Path(sys.argv[1])
+out.mkdir(parents=True, exist_ok=True)
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "DashPlay-install"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
+
+releases = json.loads(get("https://api.github.com/repos/shihabal3amri/DiPlay/releases"))
+for rel in sorted(releases, key=lambda x: x.get("published_at") or "", reverse=True):
+    if rel.get("draft"):
+        continue
+    for asset in rel.get("assets", []):
+        if not (asset["name"].startswith("DiPlay-") and asset["name"].endswith(".apk")):
+            continue
+        digest = asset.get("digest") or ""
+        if not digest.startswith("sha256:"):
+            continue
+        data = get(asset["browser_download_url"])
+        if "sha256:" + hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit("STOP: APK SHA-256 mismatch")
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            names = ("identity.pk8", "certificate.p7b")
+            if not all("assets/offline-mfi/" + n in z.namelist() for n in names):
+                continue
+            for n in names:
+                (out / n).write_bytes(z.read("assets/offline-mfi/" + n))
+        print("IDENTITY_READY:", rel["tag_name"])
+        raise SystemExit(0)
+raise SystemExit("STOP: no matching identity found")
+```
+
+再通过 SSH 标准输入管道上传至设备并校验私钥与证书匹配（兼容 Dropbear 无 SFTP）：
+
+```sh
+ssh root@<盒子IP> 'umask 077; mkdir -p /opt/dashplay/identity/offline-mfi; chmod 700 /opt/dashplay/identity /opt/dashplay/identity/offline-mfi'
+ssh root@<盒子IP> 'umask 077; cat > /opt/dashplay/identity/offline-mfi/identity.pk8' < "$ID_DIR/identity.pk8"
+ssh root@<盒子IP> 'umask 077; cat > /opt/dashplay/identity/offline-mfi/certificate.p7b' < "$ID_DIR/certificate.p7b"
+ssh root@<盒子IP> 'cd /opt/dashplay/identity/offline-mfi && chmod 600 identity.pk8 certificate.p7b && openssl pkey -inform DER -in identity.pk8 -pubout -outform DER -out /tmp/k.pub && openssl pkcs7 -inform DER -in certificate.p7b -print_certs | openssl x509 -pubkey -noout | openssl pkey -pubin -outform DER -out /tmp/c.pub && cmp -s /tmp/k.pub /tmp/c.pub && echo IDENTITY_MATCH; rm -f /tmp/k.pub /tmp/c.pub'
+```
+
+看到 `IDENTITY_MATCH` 后等待约 3–5 秒，DashPlay 会自动检测到认证文件并拉起 `:18443` CarPlay 服务（无需重启）。
+
 ### Step 3：安装后自动化验收断言（Pass Criteria）
 
-等待 4 秒后执行以下只读断言，并把摘要结果反馈给用户：
+等待 5 秒后执行以下只读断言，并把摘要结果反馈给用户：
 
 ```sh
 # 1. 进程校验：应仅见 1 个 Go dashplay 进程，不应残留 java/python supervisor
 ps w | grep -E '[d]ashplay|[j]ava'
 
-# 2. 接口探活：控制台必须返回 200 及合法 JSON
+# 2. 蓝牙拉起校验（安装并启动后 hci0 才应就绪）
+[ -d /sys/class/bluetooth/hci0 ] && echo "BT_LIVE=hci0_ready" || echo "BT_LIVE=not_ready"
+grep -E 'bluetooth powered|DashPlay services started' /var/run/dashplay/supervisor.log 2>/dev/null | tail -n 4
+
+# 3. 接口探活：控制台必须返回 200 及合法 JSON
 curl -sf http://127.0.0.1:18080/api/state | head -c 400; echo ""
 
-# 3. 端口校验：18080 必须监听；当 MFI=ok 时 18443 也应监听
-ss -tlunp | grep -E '18080|18443' || netstat -tlunp | grep -E '18080|18443'
+# 4. 端口校验：18080 必须监听；当 identityOK=true 时 18443 也应监听
+ss -tlunp 2>/dev/null | grep -E '18080|18443' || netstat -tlunp | grep -E '18080|18443'
 
-# 4. 蓝牙稳定性校验（OpenWrt F50）：CP2 assert 必须为 0
+# 5. 蓝牙稳定性校验（OpenWrt F50）：CP2 assert 必须为 0
 grep -c 'CP2 assert' /var/run/dashplay/receiver.log 2>/dev/null || echo "0"
 ```
 
 **判定标准**：
 - `GET http://127.0.0.1:18080/api/state` 返回 HTTP `200` 且 JSON 中 `version` 与 `VER` 一致；
 - 进程数为单个 `/opt/dashplay/bin/dashplay` Go 进程，内存 RSS 正常在 6–25 MB 区间；
-- `CP2 assert` 计数为 `0`；
-- 若 `identityOK == false`：明确告知用户安装已成功、控制台 `:18080` 已可用，但需用户自行补齐 `/opt/dashplay/identity/offline-mfi/{certificate.p7b,identity.pk8}` 后重启服务才能启动 CarPlay。
+- `BT_LIVE=hci0_ready` 且 `CP2 assert` 计数为 `0`；
+- 若用户暂未放置 MFi 认证文件（`identityOK == false`）：明确告知用户安装已成功、`:18080` 控制台与蓝牙配对均已可用，待放好认证文件后 CarPlay 会自动拉起。
 
 ### Step 4：AI 远程排障标准流程（拿到诊断包怎么快速定位）
 
@@ -368,10 +451,10 @@ tail -f /var/run/dashplay/bluetooth.log
 apk del dashplay-go
 
 # 卸载（.run 安装方式；保留配置、配对与证书，有原版备份时自动恢复原启动脚本）
-sh dashplay-go-0.3.1-f50-arm64.run --uninstall
+sh dashplay-go-0.3.2-f50-arm64.run --uninstall
 
 # 彻底清理全部文件与配置
-sh dashplay-go-0.3.1-f50-arm64.run --uninstall --purge
+sh dashplay-go-0.3.2-f50-arm64.run --uninstall --purge
 ```
 
 ### Debian / Armbian（实验性）
