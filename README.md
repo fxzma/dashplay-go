@@ -37,26 +37,27 @@
 | **车机触控与首屏加载** | 首包 44.5 KB、拖动触发页面重排 | 首包 Gzip **~3.4 KB**、**0 次重排**、独立 Worker 硬解 | 首包 **缩减 92%** |
 | **TLS 加密吞吐** | 默认软件 ChaCha20（287 MB/s） | 开启 ARMv8 AES-GCM 硬件加速（**1,395 MB/s**） | **4.86× 加速** |
 | **F50 闪存静置写入** | 70 秒 >150 次刷盘 | 状态/日志迁入内存盘，70 秒仅 1 次批量落盘 | **写入降 99%+** |
-| **完整安装包体积** | ~60–100 MB（含 JRE） | **~8.6 MB**（含 Go 主程序 + 前端 + BlueZ + LuCI） | **缩减 ~90%** |
+| **完整安装包体积** | ~60–100 MB（含 JRE） | **~8.2 MB**（含 Go 主程序 + 前端 + BlueZ + LuCI） | **缩减 ~90%** |
 | **F50 蓝牙重启稳定性** | 偶发 Marlin3 `CP2 assert` 芯片复位 | 优雅 D-Bus 关断 + 孤儿自愈，连续重启 **0 次异常** | 彻底根治 |
 
 ### 核心特性一览
 
 - **全新统一控制台（`:18080`）**：零外部 CDN 离线运行，深色座舱默认 + 自动跟随浅色 + 手动切换；整合「**概览与设备 / 车机与省电 / 网络与域名 / 系统与更新**」4 个标签页，无需反复跳转 OpenWrt 后台即可完成配对、定时省电、特斯拉模式、声音路由、域名端口、镜像测速升级、实时硬件状态监控与在线日志查看。
 - **一键在线升级与国内镜像测速**：内置 GitHub 直连 + 多个国内加速镜像并行测速，支持 **15 秒下载停滞自动切镜像、HTTP 断点续传与一键取消/重试**，升级前强制通过官方 `SHA256SUMS.txt` 校验完整性。
-- **车机后台定时省电 & 极速重连**：关闭车机浏览器或切后台超过设定时间（默认 5 分钟，控制台随时热修改）自动断开无线 CarPlay 降低手机发热，切回即零延迟重连。
-- **多网段安全访问**：自动同步 OpenWrt 防火墙 `input=ACCEPT` 信任区域（兼容热点 `100.96.0.0/24` 及 WireGuard 等信任内网管理），同时严格拒绝外网访问。
+- **按需连接（默认开启）& 车机后台定时省电**：默认仅在打开车机浏览器 CarPlay 页面时主动连接手机，未开浏览器不无故拉起 CarPlay；关闭或切后台超过设定时间（默认 5 分钟，控制台随时热修改）自动断开，切回即快速重连。
+- **多网段安全访问**：自动同步 OpenWrt 防火墙 `input=ACCEPT` 信任区域及已放行控制台端口的管理规则（兼容热点 `100.96.0.0/24`、家庭 Wi-Fi 客户端与 WireGuard 等信任内网管理），同时严格拒绝外网访问。
 
 ---
 
 ## Releases 附件速查
 
-请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 2 个文件（当前最新版本为 **`v0.3.5`**）：
+请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 3 个文件（当前最新版本为 **`v0.4.0`**）：
 
 | 附件文件名 | 用途与说明 | 验证状态 |
 |---|---|---|
-| **`dashplay-go-0.3.5-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本唯一通用安装包**（兼容 25.12+ `apk` 与 24.10- `opkg`，安装时自动安全卸载原版 Java/Python 旧包释放 ~90–100 MB 空间，同时 100% 保留原有配置、配对与认证文件） | **F50 真机已实测** |
-| **`SHA256SUMS.txt`** | SHA-256 校验清单（供命令行验签与控制台在线升级查版本/核验完整性） | 完整性核验 |
+| **`dashplay-go-0.4.0-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本唯一通用安装包**（兼容 25.12+ `apk` 与 24.10- `opkg`，安装时自动安全卸载原版 Java/Python 旧包释放 ~90–100 MB 空间，同时 100% 保留原有配置、配对与认证文件） | **F50 真机已实测** |
+| **`install-f50-windows.bat`** | **Windows 10/11 一键安装/卸载脚本**（把 `.run` 拖到本脚本上即可单次 SSH 安装或自检；也可直接双击输入 `u` 免安装包远程卸载，支持保留数据与 `--purge` 彻底清除） | **Windows + F50 已实测** |
+| **`SHA256SUMS.txt`** | SHA-256 校验清单（供本地/命令行验签与控制台在线升级查版本/核验完整性） | 完整性核验 |
 
 ---
 
@@ -86,12 +87,22 @@
 
 #### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版无损升级（统一 `.run` 一键包）
 
-无需电脑装额外工具！OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统一使用 `dashplay-go-0.3.5-f50-arm64.run`，且与控制台在线升级保持 100% 同一套安装体系，彻底杜绝新旧包冲突。
+OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统一使用 `dashplay-go-0.4.0-f50-arm64.run`，且与控制台在线升级保持 100% 同一套安装体系，彻底杜绝新旧包冲突。
 
-用手机或电脑打开 OpenWrt 网页后台 → 左侧菜单 **「系统 → TTYD 终端」**（或用电脑 SSH 登录 `ssh root@<你的F50地址>`），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.3.5`** 为例）：
+**方式 B1：Windows 10/11 拖拽一键安装（最简单，免敲任何命令）**
+
+1. 从 Releases 页面下载 **`dashplay-go-0.4.0-f50-arm64.run`** 和 **`install-f50-windows.bat`**（可顺手一起下载 `SHA256SUMS.txt` 放同目录自动核验）；
+2. 电脑连上 F50 的 Wi-Fi 或 USB 网卡，直接**把 `.run` 文件鼠标拖到 `install-f50-windows.bat` 图标上**（或者把两者放同一文件夹后直接双击 `install-f50-windows.bat`）；
+   > 若 Windows 弹出「Windows 已保护你的电脑」，点击 **「更多信息」→「仍要运行」** 即可（脚本为纯文本，可右键用记事本查看源码）。
+3. 按窗口提示输入设备 IP（直接回车默认 `100.96.0.1`，全新未改网段机器常见为 `192.168.77.1` / `192.168.1.1`）、用户名（直接回车默认 `root`）、操作模式（直接回车默认安装/无损升级，也支持自检和干净卸载）和 SSH 密码（隐藏显示星号，必填）；
+4. 约 5 秒内自动完成上传、校验与安装，并提示一键打开 `http://<F50地址>:18080/` 控制台！
+
+**方式 B2：SSH / 终端命令行安装（macOS / Linux / 手机 SSH 通用）**
+
+在电脑（Windows PowerShell / macOS 终端）或手机 SSH 客户端执行 `ssh root@<你的F50地址>` 登录设备（如果您的 OpenWrt 固件已预装网页终端，也可以直接打开后台 **「系统 → TTYD 终端」**；注：部分全新出厂的 OpenWrt 25.12 固件默认不含 TTYD 与网页传文件插件，直接使用方式 B1 或 SSH 即可），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.4.0`** 为例）：
 
 ```sh
-VER="0.3.5"
+VER="0.4.0"
 cd /tmp && \
 wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
 wget -O "SHA256SUMS.txt" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/SHA256SUMS.txt" && \
@@ -102,8 +113,8 @@ rm -f "/tmp/dashplay-go-${VER}-f50-arm64.run" /tmp/SHA256SUMS.txt
 
 > **国内直连下载失败怎么办？**  
 > 在上面命令里的 `https://github.com/...` 前面加上镜像前缀，例如把下载地址改为：  
-> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.3.5/...`  
-> （或者先在电脑/手机上从 Releases 页面下载 `.run` 上传到盒子 `/tmp/`，再执行 `sh /tmp/dashplay-go-0.3.5-f50-arm64.run`。）
+> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.4.0/...`  
+> 或者先在电脑从 Releases 页面下载 `.run`，通过 `scp -O dashplay-go-0.4.0-f50-arm64.run root@<你的F50地址>:/tmp/`（OpenWrt Dropbear 不带 SFTP，需加 `-O`）上传到盒子后，再 SSH 执行 `sh /tmp/dashplay-go-0.4.0-f50-arm64.run`。
 
 ---
 
@@ -149,6 +160,7 @@ cmp -s /tmp/k.pub /tmp/c.pub && echo "IDENTITY_MATCH" ; rm -f /tmp/k.pub /tmp/c.
    - 核对手机弹窗和网页显示的 **6 位配对码一致**后，两边依次确认即可完成配对（首次建立 CarPlay 会话约需 10–30 秒，以后上车自动回连）。
 3. **（按需）调整车机与省电策略**：
    - 切换到 **「车机与省电」**：
+     - **按需连接**：默认开启，仅在车机浏览器打开 CarPlay 画面时主动连接 iPhone；如需上车即在后台自动预连，可随时关闭并即时生效；
      - **定时省电**：建议保持默认 **5 分钟**（下车或关闭车机网页 5 分钟后自动断开无线 CarPlay，防止手机在包里发烫掉电）；
      - **特斯拉模式**：默认关闭（不改动原局域网 IP）；**特斯拉车主**可按需开启（注意：开启特斯拉模式后，OpenWrt 路由器的 LAN 地址会切换至 `100.96.0.1/24` 以绕过特斯拉浏览器对普通私网段的限制，切换后设备需重连 Wi-Fi 并改用 `http://100.96.0.1:18080/` 访问）；
      - **导航播报出口**：可选择走 CarPlay 网页声音或走手机原车蓝牙。
@@ -392,12 +404,19 @@ tail -f /var/run/dashplay/bluetooth.log
 # 命令行导出脱敏完整诊断包
 /opt/dashplay/bin/dashplay diag export /tmp/dashplay-diag.tar.gz
 
-# 卸载（默认保留配置、已配对手机与认证文件）
-sh dashplay-go-0.3.5-f50-arm64.run --uninstall
+# 标准卸载（直接调用设备内置脚本，无需重新下载 .run；自动清理程序、蓝牙运行时、LuCI 菜单与系统 DNS 规则，保留配置、已配对手机与 MFi 认证文件）
+sh /opt/dashplay/uninstall.sh
 
-# 彻底清理全部文件与配置
-sh dashplay-go-0.3.5-f50-arm64.run --uninstall --purge
+# 彻底清理全部文件、配置、配对与认证文件（重装/出二手前使用）
+sh /opt/dashplay/uninstall.sh --purge
+
+# 如需卸载 v0.3.5 及更早无内置脚本的版本，也可用任意新版 .run 兜底卸载：
+sh dashplay-go-0.4.0-f50-arm64.run --uninstall
+sh dashplay-go-0.4.0-f50-arm64.run --uninstall --purge
 ```
+
+> **Windows 免命令卸载**：直接双击 **`install-f50-windows.bat`** → 输入 **`u`** 回车 → 填写 F50 设备 IP、用户名与 SSH 密码，即可无需 `.run` 安装包直接完成干净卸载或彻底清除（彻底清除需输入大写 `YES` 二次确认）。
+> **特斯拉模式网段说明**：若卸载前曾开启特斯拉模式将 LAN 地址切至 `100.96.0.1`，为避免中断当前 SSH 会话，卸载不会擅自改回路由器 IP，并在完成后自动提示原网段 IP 与一行恢复命令。
 
 ---
 
