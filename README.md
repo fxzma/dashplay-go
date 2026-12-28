@@ -51,11 +51,11 @@
 
 ## Releases 附件速查
 
-请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 3 个文件（当前最新版本为 **`v0.4.0`**）：
+请前往 **[Releases 最新版本页面](https://github.com/fxzma/dashplay-go/releases/latest)**，仅包含以下 3 个文件（当前最新版本为 **`v0.4.1`**）：
 
 | 附件文件名 | 用途与说明 | 验证状态 |
 |---|---|---|
-| **`dashplay-go-0.4.0-f50-arm64.run`** | **中兴 F50 / OpenWrt 全版本唯一通用安装包**（兼容 25.12+ `apk` 与 24.10- `opkg`，安装时自动安全卸载原版 Java/Python 旧包释放 ~90–100 MB 空间，同时 100% 保留原有配置、配对与认证文件） | **F50 真机已实测** |
+| **`dashplay-go-0.4.1-f50-arm64.run`** | **中兴 F50 / OpenWrt ARM64 通用安装包**。安装前请先确认是否需要迁移旧软件包。 | 常规安装已在 F50 验证，新增回退流程已完成隔离测试 |
 | **`install-f50-windows.bat`** | **Windows 10/11 一键安装/卸载脚本**（把 `.run` 拖到本脚本上即可单次 SSH 安装或自检；也可直接双击输入 `u` 免安装包远程卸载，支持保留数据与 `--purge` 彻底清除） | **Windows + F50 已实测** |
 | **`SHA256SUMS.txt`** | SHA-256 校验清单（供本地/命令行验签与控制台在线升级查版本/核验完整性） | 完整性核验 |
 
@@ -70,8 +70,9 @@
    - **不会动你现有的网络与哨兵系统**：全新安装默认关闭特斯拉模式（`tesla_mode=0`、`shared_lan=0`），`wifi=auto` 仅**只读**获取现有 Wi-Fi 信息，**绝不修改**你的 Wi-Fi 热点配置、原 LAN 网段与防火墙；且安装前在 F50 上看不到 `/sys/class/bluetooth/hci0` 或 `hciconfig` 是**正常现象**（装完启动后由程序自带的私有 BlueZ 自动初始化拉起，切勿手动装系统 `bluez-daemon`）。
 2. **确认网络（国内下载加速）**：
    - 如果盒子直连 GitHub 较慢，可以把下面命令中的 `https://github.com/...` 前面加上任意可用镜像前缀（例如 `https://gh-proxy.com/https://github.com/...`），或者先用电脑/手机从 Releases 页面下载安装包，再上传到盒子 `/tmp/` 目录安装。
-3. **关于从原版平滑升级 & CarPlay 认证文件（重要）**：
-   - **已经装过原版 DashPlay 或旧版 DashPlay Go 的老用户**：**不需要提前手动卸载，也不需要重新准备任何文件！** 安装包会自动备份 `/etc/config/dashplay`，安全卸载原版 `dashplay` / `dashplay-jre` / 旧版 `luci-app-dashplay` 及旧版 `dashplay-go` 软件包记录（自动释放约 90 MB 闪存空间并消除启动脚本冲突），再无损还原你原有的全部配置、已配对手机、TLS 证书与 `/opt/dashplay/identity/offline-mfi/` 认证文件。
+3. **确认旧版安装方式和 CarPlay 认证文件**
+   - **以前用 `.run` 安装**的用户可以直接升级。安装前请给新旧两份程序留足空间。升级意外中断后，可重新执行同一个安装包，先恢复上次未完成的文件切换。
+   - **以前通过 `apk` 或 `opkg` 安装**的用户请先备份 `/etc/config/dashplay`、`/opt/dashplay/state/` 和 `/opt/dashplay/identity/`，妥善保管含有个人密钥的备份。新版安装程序发现包管理器仍在管理旧版 DashPlay、JRE 或相关 LuCI 组件时，会在停止服务前退出。请按原安装方式单独完成迁移，再使用通用安装包。
    - **全新未装过 DashPlay 的新盒子**：出于安全与合规原因，公开安装包不含 CarPlay 离线认证密钥（`certificate.p7b` 和 `identity.pk8`）。但**缺少它们不影响安装和启动**：装完即可直接打开 `:18080` 控制台并配对 iPhone；随后按下面「第二步」在控制台一键上传或提取放入认证文件，CarPlay 会在几秒内自动拉起（无需重启）。
 
 ---
@@ -85,13 +86,13 @@
 3. 如果直连 GitHub 慢，先点击「下载加速镜像与测速」里的 **「开始测速」**，选最快的镜像（或保持「自动选择最快源」）；
 4. 点击 **「检查更新」** → 发现新版本后点击 **「立即升级」**，等待约 10 秒自动校验并平滑重启即完成。
 
-#### 场景 B：中兴 F50 / OpenWrt 首次安装或从原版无损升级（统一 `.run` 一键包）
+#### 场景 B：中兴 F50 / OpenWrt 首次安装或迁移后安装
 
-OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统一使用 `dashplay-go-0.4.0-f50-arm64.run`，且与控制台在线升级保持 100% 同一套安装体系，彻底杜绝新旧包冲突。
+OpenWrt 25.12 及以上的 `apk` 系统和 24.10 及更早的 `opkg` 系统均使用 `dashplay-go-0.4.1-f50-arm64.run`，控制台在线升级也使用该安装包。
 
 **方式 B1：Windows 10/11 拖拽一键安装（最简单，免敲任何命令）**
 
-1. 从 Releases 页面下载 **`dashplay-go-0.4.0-f50-arm64.run`** 和 **`install-f50-windows.bat`**（可顺手一起下载 `SHA256SUMS.txt` 放同目录自动核验）；
+1. 从 Releases 页面下载 **`dashplay-go-0.4.1-f50-arm64.run`** 和 **`install-f50-windows.bat`**（可顺手一起下载 `SHA256SUMS.txt` 放同目录自动核验）；
 2. 电脑连上 F50 的 Wi-Fi 或 USB 网卡，直接**把 `.run` 文件鼠标拖到 `install-f50-windows.bat` 图标上**（或者把两者放同一文件夹后直接双击 `install-f50-windows.bat`）；
    > 若 Windows 弹出「Windows 已保护你的电脑」，点击 **「更多信息」→「仍要运行」** 即可（脚本为纯文本，可右键用记事本查看源码）。
 3. 按窗口提示输入设备 IP（直接回车默认 `100.96.0.1`，全新未改网段机器常见为 `192.168.77.1` / `192.168.1.1`）、用户名（直接回车默认 `root`）、操作模式（直接回车默认安装/无损升级，也支持自检和干净卸载）和 SSH 密码（隐藏显示星号，必填）；
@@ -99,10 +100,10 @@ OpenWrt 全版本（无论 25.12+ `apk` 还是 24.10 及更早 `opkg`）均统�
 
 **方式 B2：SSH / 终端命令行安装（macOS / Linux / 手机 SSH 通用）**
 
-在电脑（Windows PowerShell / macOS 终端）或手机 SSH 客户端执行 `ssh root@<你的F50地址>` 登录设备（如果您的 OpenWrt 固件已预装网页终端，也可以直接打开后台 **「系统 → TTYD 终端」**；注：部分全新出厂的 OpenWrt 25.12 固件默认不含 TTYD 与网页传文件插件，直接使用方式 B1 或 SSH 即可），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.4.0`** 为例）：
+在电脑（Windows PowerShell / macOS 终端）或手机 SSH 客户端执行 `ssh root@<你的F50地址>` 登录设备（如果您的 OpenWrt 固件已预装网页终端，也可以直接打开后台 **「系统 → TTYD 终端」**；注：部分全新出厂的 OpenWrt 25.12 固件默认不含 TTYD 与网页传文件插件，直接使用方式 B1 或 SSH 即可），登录后**完整复制粘贴**下方命令（以下以当前最新版 **`v0.4.1`** 为例）：
 
 ```sh
-VER="0.4.0"
+VER="0.4.1"
 cd /tmp && \
 wget -O "dashplay-go-${VER}-f50-arm64.run" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/dashplay-go-${VER}-f50-arm64.run" && \
 wget -O "SHA256SUMS.txt" "https://github.com/fxzma/dashplay-go/releases/download/v${VER}/SHA256SUMS.txt" && \
@@ -113,8 +114,8 @@ rm -f "/tmp/dashplay-go-${VER}-f50-arm64.run" /tmp/SHA256SUMS.txt
 
 > **国内直连下载失败怎么办？**  
 > 在上面命令里的 `https://github.com/...` 前面加上镜像前缀，例如把下载地址改为：  
-> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.4.0/...`  
-> 或者先在电脑从 Releases 页面下载 `.run`，通过 `scp -O dashplay-go-0.4.0-f50-arm64.run root@<你的F50地址>:/tmp/`（OpenWrt Dropbear 不带 SFTP，需加 `-O`）上传到盒子后，再 SSH 执行 `sh /tmp/dashplay-go-0.4.0-f50-arm64.run`。
+> `https://gh-proxy.com/https://github.com/fxzma/dashplay-go/releases/download/v0.4.1/...`  
+> 或者先在电脑从 Releases 页面下载 `.run`，通过 `scp -O dashplay-go-0.4.1-f50-arm64.run root@<你的F50地址>:/tmp/`（OpenWrt Dropbear 不带 SFTP，需加 `-O`）上传到盒子后，再 SSH 执行 `sh /tmp/dashplay-go-0.4.1-f50-arm64.run`。
 
 ---
 
@@ -221,7 +222,7 @@ Release API：`https://api.github.com/repos/fxzma/dashplay-go/releases/latest`�
 
 | 探测结果 (`OS` + `PKG`) | 推荐下载资产文件名 | 说明 |
 |---|---|---|
-| `OS=openwrt`（`apk` / `opkg` 全版本通用） | `dashplay-go-${VER}-f50-arm64.run` | F50 真机已实测；内置安全卸载原版 Java/Python 旧包及旧 `dashplay-go` 记录并无损保留配置与认证文件 |
+| `OS=openwrt`（`apk` / `opkg`） | `dashplay-go-${VER}-f50-arm64.run` | 如果安装包提示旧软件包需要迁移，先停止安装并保留原有配置、认证和配对数据。不要自动卸载旧包。 |
 
 ### Step 2：校验并执行非交互安装
 
@@ -411,8 +412,8 @@ sh /opt/dashplay/uninstall.sh
 sh /opt/dashplay/uninstall.sh --purge
 
 # 如需卸载 v0.3.5 及更早无内置脚本的版本，也可用任意新版 .run 兜底卸载：
-sh dashplay-go-0.4.0-f50-arm64.run --uninstall
-sh dashplay-go-0.4.0-f50-arm64.run --uninstall --purge
+sh dashplay-go-0.4.1-f50-arm64.run --uninstall
+sh dashplay-go-0.4.1-f50-arm64.run --uninstall --purge
 ```
 
 > **Windows 免命令卸载**：直接双击 **`install-f50-windows.bat`** → 输入 **`u`** 回车 → 填写 F50 设备 IP、用户名与 SSH 密码，即可无需 `.run` 安装包直接完成干净卸载或彻底清除（彻底清除需输入大写 `YES` 二次确认）。
